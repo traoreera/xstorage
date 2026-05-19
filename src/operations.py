@@ -8,12 +8,14 @@ from uuid import uuid4
 
 from xcore.sdk import error, ok
 
-from .schemas import WriteFile, GetFile, ExistFile, DeleteFile, ListFile, DeleteFilesPrefix, ZipFile
 from .config import _ALLOWED_EXT, _BLOCKED_EXT
-from .utils import sanitize_filename, detect_mime
 from .core import StorageBase
+from .schemas import (DeleteFile, DeleteFilesPrefix, ExistFile, GetFile,
+                      ListFile, WriteFile, ZipFile)
+from .utils import detect_mime, sanitize_filename
 
 logger = logging.getLogger("xstorage.sandbox")
+
 
 class StorageOperations(StorageBase):
 
@@ -21,19 +23,19 @@ class StorageOperations(StorageBase):
         try:
             content = base64.b64decode(payload.content_b64)
         except Exception as exc:
-            return error(f"Base64 invalide : {exc}", code ="decode_error")
+            return error(f"Base64 invalide : {exc}", code="decode_error")
 
         if not content:
-            return error("Contenu vide.", code = "empty_content")
+            return error("Contenu vide.", code="empty_content")
 
         safe_name = sanitize_filename(payload.filename)
         ext = Path(safe_name).suffix.lower()
 
         allowed = _ALLOWED_EXT | {e.lower() for e in payload.allowed_ext}
         if ext in _BLOCKED_EXT:
-            return error(f"Extension interdite : {ext}", code ="blocked_ext")
+            return error(f"Extension interdite : {ext}", code="blocked_ext")
         if ext not in allowed:
-            return error(msg=f"Extension non autorisée : {ext}", code= "disallowed_ext")
+            return error(msg=f"Extension non autorisée : {ext}", code="disallowed_ext")
 
         file_id = uuid4().hex
         stored_name = f"{file_id}_{safe_name}"
@@ -59,26 +61,27 @@ class StorageOperations(StorageBase):
 
         logger.info("write OK: %s (%d bytes)", rel_path, len(content))
         return ok(
-            result = {
+            result={
                 "file_id":       file_id,
                 "path":          rel_path,
                 "size_bytes":    len(content),
                 "mime_type":     mime,
-                "original_name": payload.filename,}
+                "original_name": payload.filename, }
         )
 
     async def read(self, payload: GetFile) -> dict:
-        path = self._find_file(file_id=payload.file_id, prefix=payload.prefix, service=payload.service)
+        path = self._find_file(file_id=payload.file_id,
+                               prefix=payload.prefix, service=payload.service)
         if path is None:
-            return error("Fichier introuvable.", code ="not_found")
+            return error("Fichier introuvable.", code="not_found")
         try:
             content = path.read_bytes()
         except Exception as exc:
-            return error(f"erreur de lecture: {exc}", code= "read_error")
+            return error(f"erreur de lecture: {exc}", code="read_error")
 
         original_name = path.name[len(payload.file_id) + 1:]
         return ok(
-            result = {
+            result={
                 "content_b64":   base64.b64encode(content).decode(),
                 "size_bytes":    len(content),
                 "mime_type":     detect_mime(content, original_name),
@@ -87,11 +90,13 @@ class StorageOperations(StorageBase):
         )
 
     async def exists(self, payload: ExistFile) -> dict:
-        exists = self._find_file(payload.file_id, payload.prefix, payload.service) is not None
+        exists = self._find_file(
+            payload.file_id, payload.prefix, payload.service) is not None
         return ok(exist=exists)
 
     async def delete(self, payload: DeleteFile) -> dict:
-        path = self._find_file(payload.file_id, payload.prefix, payload.service)
+        path = self._find_file(
+            payload.file_id, payload.prefix, payload.service)
         if path is None:
             return error("file not found", "notFound")
 
@@ -121,7 +126,7 @@ class StorageOperations(StorageBase):
                         "size_bytes": f.stat().st_size,
                     })
         return ok(
-            files= files,
+            files=files,
             count=len(files)
         )
 
@@ -152,10 +157,11 @@ class StorageOperations(StorageBase):
         return ok(msg="files deleted", count=count)
 
     async def original_name(self, payload: GetFile) -> dict:
-        path = self._find_file(payload.file_id, payload.prefix, payload.service)
+        path = self._find_file(
+            payload.file_id, payload.prefix, payload.service)
         if path is None:
             return error("Fichier introuvable.", "not_found")
-        return ok(original_name= path.name[len(payload.file_id) + 1:])
+        return ok(original_name=path.name[len(payload.file_id) + 1:])
 
     async def zip_files(self, payload: ZipFile) -> dict:
         base = self._safe_dir(payload.service, payload.prefix)
@@ -165,7 +171,7 @@ class StorageOperations(StorageBase):
         output_filename = sanitize_filename(payload.output_filename)
         if not output_filename.endswith(".zip"):
             output_filename += ".zip"
-        
+
         output_path = base / output_filename
 
         try:
@@ -174,7 +180,7 @@ class StorageOperations(StorageBase):
                     if file_path.is_file() and file_path != output_path:
                         arcname = file_path.relative_to(base)
                         zipf.write(file_path, arcname)
-            
+
             return ok(result={
                 "filename": output_filename,
                 "path": str(output_path.relative_to(self._FILES_ROOT)),

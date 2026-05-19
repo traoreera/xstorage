@@ -1,37 +1,37 @@
 
 
-from xcore.sdk import action, AutoDispatchMixin, validate_payload
-from .schemas import WRITEFILE, FILESMANIP, ZIPFILE, INSTALLMODULE
+from xcore.sdk import AutoDispatchMixin, action, validate_payload
+
+from .schemas import FILESMANIP, INSTALLMODULE, WRITEFILE, ZIPFILE
 from .storage import StorageFile
 
-class IPCCommands(StorageFile,AutoDispatchMixin):
 
-    
+class IPCCommands(StorageFile, AutoDispatchMixin):
+
     @action('xstorage.create')
     @validate_payload(WRITEFILE, type_response='model', unset=False)
     async def _create(self, payload):
         return await self.write(payload)
-    
+
     @action('xstorage.read')
-    @validate_payload(FILESMANIP, type_response='model', unset= False)
+    @validate_payload(FILESMANIP, type_response='model', unset=False)
     async def _read(self, payload):
         return await self.read(payload)
-    
+
     @action('xstorage.exist')
-    @validate_payload(FILESMANIP, type_response='model',unset=False)
+    @validate_payload(FILESMANIP, type_response='model', unset=False)
     async def _exist(self, payload):
         return await self.exists(payload)
-    
+
     @action('xstorage.delete')
-    @validate_payload(FILESMANIP,type_response='model', unset=False)
+    @validate_payload(FILESMANIP, type_response='model', unset=False)
     async def _delete(self, payload):
         return await self.delete(payload)
-    
+
     @action('xstorage.list.ext')
     @validate_payload(FILESMANIP, type_response='model', unset=False)
     async def _lists(self, payload):
         return await self.list(payload)
-    
 
     @action('xstorage.original_name')
     @validate_payload(FILESMANIP, type_response='model', unset=False)

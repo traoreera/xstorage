@@ -1,7 +1,10 @@
 from __future__ import annotations
+
 import re
 from pathlib import Path
+
 from .utils import sanitize_path_component
+
 
 class StorageBase:
     _DATA_DIR = Path("data")
@@ -26,16 +29,17 @@ class StorageBase:
 
     def _safe_dir(self, service: str, prefix: str) -> Path | None:
         try:
-            safe_service = sanitize_path_component(service, allow_slashes=False)
+            safe_service = sanitize_path_component(
+                service, allow_slashes=False)
             safe_prefix = sanitize_path_component(prefix, allow_slashes=True)
             if not safe_service:
                 return None
 
             service_dir = (self._FILES_ROOT / safe_service).resolve()
             service_dir.mkdir(parents=True, exist_ok=True)
-            
+
             resolved = (service_dir / safe_prefix).resolve()
-            
+
             try:
                 resolved.relative_to(service_dir)
                 return resolved

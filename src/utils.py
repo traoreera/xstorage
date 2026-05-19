@@ -2,7 +2,9 @@ import mimetypes
 import re
 import unicodedata
 from pathlib import Path
+
 from .config import _MAGIC, _OFFICE_EXT
+
 
 def sanitize_path_component(component: str, allow_slashes: bool = False) -> str:
     if not component:

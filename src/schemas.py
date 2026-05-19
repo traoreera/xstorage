@@ -1,4 +1,5 @@
 from typing import Optional, TypedDict
+
 from pydantic import BaseModel
 
 
@@ -18,10 +19,20 @@ class FileBase(Base):
     prefix: Optional[str] = None  # optionnel : list() fonctionne sans prefix
 
 
-class GetFile(FileBase): ...
-class ExistFile(FileBase): ...
-class DeleteFile(FileBase): ...
-class ListFile(FileBase): ...
+class GetFile(FileBase):
+    ...
+
+
+class ExistFile(FileBase):
+    ...
+
+
+class DeleteFile(FileBase):
+    ...
+
+
+class ListFile(FileBase):
+    ...
 
 
 class DeleteFilesPrefix(FileBase):
@@ -45,15 +56,18 @@ class WriteFileSchema(TypedDict):
     filename: tuple[type, ...]
     allowed_ext: tuple[type, list]
 
+
 class FileManipSchema(TypedDict):
     file_id: tuple[type, str]
     prefix: tuple[type, str]
     service: tuple[type, str]
 
+
 class ZipFileSchema(TypedDict):
     service: tuple[type, str]
     prefix: tuple[type, str]
     output_filename: tuple[type, str]
+
 
 class InstallModuleSchema(TypedDict):
     service: tuple[type, str]

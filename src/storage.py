@@ -1,5 +1,6 @@
 from .operations import StorageOperations
 
+
 class StorageFile(StorageOperations):
     """
     Main entry point for storage operations.
