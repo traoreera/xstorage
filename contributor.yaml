@@ -1,0 +1,10 @@
+version: "1"
+project: xstorage
+description: Plugin XCore de stockage fichiers sandboxé — I/O isolées dans data/
+
+maintainers:
+  - name: traoreera
+    github: traoreera
+    role: Lead Maintainer
+
+contributors: []
