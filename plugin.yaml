@@ -1,5 +1,5 @@
 name: xstorage_sandbox
-version: 1.0.0
+version: 1.0.1
 author: xcore
 description: >
   Sandboxed local file storage — all I/O strictly isolated inside data/.
